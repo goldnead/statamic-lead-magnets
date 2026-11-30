@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.22.0 — 2026-11-30
+
+Minor, because the exit code of `lead-magnets:migrate-grants` and the answers of the Control Panel revoke and reinstate actions change: a failed step now reports failure where it used to report success. Callers that relied on the old answer need to adapt.
+
+### Changed
+
+- `lead-magnets:migrate-grants` (`MigrateGrantsCommand`) counts a grant whose revocation did not go through, prints it, and ends with `FAILURE` instead of `SUCCESS`. The grant is still carried over and linked to its entitlement; only the revocation failed. New messages `console.migrate_revoke_failed` and `console.migrate_failed` (de and en).
+- Control Panel: revoke reports an error when nothing happened (no entitlement, or the revocation was refused), and a pending confirmation link is only removed after the revocation went through. Reinstate reports an error when the grant is not active afterwards; a scheduled grant counts as restored. New messages `grants.revoke_failed` and `grants.reinstate_failed` (de and en).
+- Delivery after confirmation: when the mailer throws after the token is spent and the grant is active, the error is reported and recorded on the grant as `last_hold = delivery_failed` instead of failing the confirmation (`DeliveryService::deliverOrHold()`). The same applies to a repeat request through `LeadMagnetsManager`. A successful delivery removes `last_hold` and `last_hold_at`.
+
+### Fixed
+
+- Downloads: a missing file or a link without URL answers 404 before the download is counted, so a 404 no longer uses up the grant's `max_downloads` allowance.
+- Silent failures are logged: a suppression gate without `isSuppressed()` writes a warning and the send goes out unchecked, as before (`SuppressionBridge`); a contact sync answer without an id writes a warning and writes no tags (`LeadhubBridge`).
+
+### Upgrading
+
+- No migration, no new config key, Control-Panel bundle unchanged. Minor (not patch) because the migrate command's exit code and the revoke and reinstate answers change for existing callers.
+
 ## 3.21.2 — 2026-11-16
 
 ### Fixed
