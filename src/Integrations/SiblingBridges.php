@@ -40,6 +40,7 @@ class SiblingBridges
         protected LeadhubBridge $leadhub,
         protected MarketingBridge $marketing,
         protected Activity $activity,
+        protected AutomationsBridge $automations,
     ) {}
 
     public function boot(Dispatcher $events): void
@@ -55,6 +56,9 @@ class SiblingBridges
         }
 
         $this->booted = true;
+
+        // The trigger a file or link resource starts its mail series with.
+        $this->automations->registerSeriesTrigger();
 
         $events->listen(ResourceConfirmed::class, function (ResourceConfirmed $event): void {
             $this->onConfirmed($event->grant);
@@ -76,7 +80,8 @@ class SiblingBridges
     {
         return $this->leadhub->available()
             || $this->marketing->available()
-            || $this->activity->available();
+            || $this->activity->available()
+            || $this->automations->available();
     }
 
     /**

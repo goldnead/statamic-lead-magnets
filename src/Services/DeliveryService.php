@@ -8,6 +8,7 @@ use Goldnead\IdentityContracts\AutoLogin\AutoLogin;
 use Goldnead\LeadMagnets\Contracts\AccessSubjectResolver;
 use Goldnead\LeadMagnets\Events\DeliveryVariables;
 use Goldnead\LeadMagnets\Events\ResourceDelivered;
+use Goldnead\LeadMagnets\Events\SeriesRequested;
 use Goldnead\LeadMagnets\Integrations\AutomationsBridge;
 use Goldnead\LeadMagnets\Integrations\EmailTemplatesBridge;
 use Goldnead\LeadMagnets\Integrations\SuppressionBridge;
@@ -113,6 +114,31 @@ class DeliveryService
     }
 
     /**
+     * After the delivery mail of a file or link resource: let its mail series
+     * start, if it names one. The mail went out unchanged; this is only the
+     * start signal (`SeriesRequested`, trigger `lead-magnets.series.requested`).
+     *
+     * Asked once per grant (the first delivery, not a re-send), and only when
+     * the series is switched on and has never run for the address. Nothing here
+     * may take the delivery down: the file mail is the promise, the series a
+     * courtesy.
+     */
+    protected function requestSeries(Grant $grant): void
+    {
+        try {
+            $series = $grant->resource?->seriesHandle();
+
+            if ($series === null || ! app(AutomationsBridge::class)->takesOver($series, $grant->email)) {
+                return;
+            }
+
+            SeriesRequested::dispatch($grant);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    /**
      * Deliver, but never let a failing mailer take the confirmation with it.
      *
      * A confirmation spends its token and activates the grant before this
@@ -204,6 +230,8 @@ class DeliveryService
             return false;
         }
 
+        $firstDelivery = $grant->delivered_at === null;
+
         // A hold from an earlier attempt no longer describes this grant.
         $grant->forceFill([
             'delivered_at' => Carbon::now(),
@@ -211,6 +239,10 @@ class DeliveryService
         ])->save();
 
         ResourceDelivered::dispatch($grant);
+
+        if ($firstDelivery) {
+            $this->requestSeries($grant);
+        }
 
         return true;
     }
