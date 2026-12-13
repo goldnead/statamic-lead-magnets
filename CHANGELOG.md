@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.23.0 — 2026-12-13
+
+### Added
+
+- A resource that delivers a file or a link can now start a mail series. Set `delivery_series` (the handle of an automation) on a `file` or `link` resource: after the delivery mail went out, once per grant, and only when the series is switched on and has never run for the address, the addon fires the new event `SeriesRequested`. The delivery mail itself is unchanged; a re-send does not start the series again; a failing series never fails the delivery.
+- With statamic-automations installed, the addon registers the trigger `lead-magnets.series.requested` ("Lead magnet: mail series may start"). The trigger node names the resource (`resource`: its handle); the payload carries `subscriber.email`, `subscriber.first_name` (from the name the reader gave, if any), the grant id and the resource, so `{{ subscriber.email }}` works in `marketing.send_email` and the run's subject is the address (restart policy `ignore` keeps a repeated request from starting it twice).
+- `AutomationsBridge::seriesTrigger()` (the definition) and `registerSeriesTrigger()`.
+
+### Unchanged
+
+- An `access` resource still starts its series from the access it grants (`entitlements.granted`) and may replace the delivery mail. Nothing there moved.
+
+### Upgrading
+
+- No migration, no new config key, Control-Panel bundle unchanged. `SiblingBridges` takes the `AutomationsBridge` as a fourth constructor argument (resolved by the container; only a host that builds it by hand needs to pass it).
+
 ## 3.22.0 — 2026-11-30
 
 Minor, because the exit code of `lead-magnets:migrate-grants` and the answers of the Control Panel revoke and reinstate actions change: a failed step now reports failure where it used to report success. Callers that relied on the old answer need to adapt.
