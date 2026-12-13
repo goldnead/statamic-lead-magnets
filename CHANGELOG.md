@@ -10,7 +10,7 @@
 
 ### Fixed
 
-- CI: `laravel/pint` is held below 1.30.5 (1.30.5 and later need PHP 8.3, the addon still supports 8.2), and the German `Access` string reads "Zugang" like Statamic's own, which `JsonTranslationsTest` requires.
+- CI: the PHP 8.2 cells no longer install `laravel/pint` (every release without a security advisory needs PHP 8.3, the addon still supports 8.2; the tests do not run Pint), and the German `Access` string reads "Zugang" like Statamic's own, which `JsonTranslationsTest` requires.
 
 ### Unchanged
 

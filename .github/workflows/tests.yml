@@ -69,6 +69,11 @@ jobs:
           composer require "laravel/framework:${{ matrix.laravel }}" "statamic/cms:^6.0" \
             --no-update --no-interaction
 
+      # Every Pint release without a security advisory needs PHP 8.3; the tests do not run Pint.
+      - name: Drop Pint on PHP 8.2
+        if: matrix.php == '8.2'
+        run: composer remove laravel/pint --dev --no-update --no-interaction
+
       - name: Install dependencies
         run: composer update --prefer-stable --prefer-dist --no-progress --no-interaction
 
@@ -107,6 +112,11 @@ jobs:
 
       - name: Pin Laravel for this cell
         run: composer require "laravel/framework:${{ matrix.laravel }}" --no-update --no-interaction
+
+      # Every Pint release without a security advisory needs PHP 8.3; the tests do not run Pint.
+      - name: Drop Pint on PHP 8.2
+        if: matrix.php == '8.2'
+        run: composer remove laravel/pint --dev --no-update --no-interaction
 
       - name: Install the lowest resolvable set
         run: composer update --prefer-lowest --prefer-stable --prefer-dist --no-progress --no-interaction
