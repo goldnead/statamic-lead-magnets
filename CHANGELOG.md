@@ -8,6 +8,10 @@
 - With statamic-automations installed, the addon registers the trigger `lead-magnets.series.requested` ("Lead magnet: mail series may start"). The trigger node names the resource (`resource`: its handle); the payload carries `subscriber.email`, `subscriber.first_name` (from the name the reader gave, if any), the grant id and the resource, so `{{ subscriber.email }}` works in `marketing.send_email` and the run's subject is the address (restart policy `ignore` keeps a repeated request from starting it twice).
 - `AutomationsBridge::seriesTrigger()` (the definition) and `registerSeriesTrigger()`.
 
+### Fixed
+
+- CI: `laravel/pint` is held below 1.30.5 (1.30.5 and later need PHP 8.3, the addon still supports 8.2), and the German `Access` string reads "Zugang" like Statamic's own, which `JsonTranslationsTest` requires.
+
 ### Unchanged
 
 - An `access` resource still starts its series from the access it grants (`entitlements.granted`) and may replace the delivery mail. Nothing there moved.
