@@ -45,6 +45,11 @@ class SiblingBridges
 
     public function boot(Dispatcher $events): void
     {
+        // The trigger a file or link resource starts its mail series with. Tried
+        // on every pass, before the guard: another sibling may have marked this
+        // booted while automations was still missing. The bridge registers once.
+        $this->automations->registerSeriesTrigger();
+
         if ($this->booted) {
             return;
         }
@@ -56,9 +61,6 @@ class SiblingBridges
         }
 
         $this->booted = true;
-
-        // The trigger a file or link resource starts its mail series with.
-        $this->automations->registerSeriesTrigger();
 
         $events->listen(ResourceConfirmed::class, function (ResourceConfirmed $event): void {
             $this->onConfirmed($event->grant);
