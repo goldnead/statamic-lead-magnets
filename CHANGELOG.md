@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.23.1 — 2026-12-29
+
+### Fixed
+
+- A contact created in statamic-leadhub now carries the title of the resource that brought it (`source_form`), so the new-lead mail can name it. Needs statamic-leadhub 2.19.3; older versions ignore the value.
+
+### Upgrading
+
+- No migration, no new config key.
+
 ## 3.23.0 — 2026-12-13
 
 ### Added
