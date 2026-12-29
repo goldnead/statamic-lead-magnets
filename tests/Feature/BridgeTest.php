@@ -69,6 +69,15 @@ it('creates the contact once and writes the resource tags onto it', function () 
         ->and(Grant::query()->sole()->contact_id)->toBe($contactId);
 });
 
+it('tells leadhub which resource brought the contact', function () {
+    $resource = makeResource(['requires_confirmation' => false, 'title' => 'CVT im Chor']);
+
+    app(LeadMagnetsManager::class)->request($resource, 'reader@example.com');
+
+    expect(FakeLeadHubFacade::$contacts['reader@example.com'])
+        ->toMatchArray(['source' => 'lead-magnets', 'source_form' => 'CVT im Chor']);
+});
+
 it('does not create a second contact for an address leadhub already knows', function () {
     FakeLeadHubFacade::$contacts['reader@example.com'] = ['id' => 'existing-1', 'email' => 'reader@example.com'];
 
