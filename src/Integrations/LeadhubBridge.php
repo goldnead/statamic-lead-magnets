@@ -62,6 +62,7 @@ class LeadhubBridge extends Bridge
                 $contact = $facade::create([
                     'email' => $grant->email,
                     'source' => 'lead-magnets',
+                    'source_form' => $grant->resource?->title,
                 ]);
             }
 
